@@ -396,6 +396,23 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
           </div>
           <p class="acct-msg ok" id="acct-sync"></p>
         </div>
+        <div id="acct-recover" hidden>
+          <div class="acct-head">
+            <span class="acct-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <div>
+              <h2>اختار كلمة سر جديدة</h2>
+              <p>اكتب كلمة السر الجديدة مرتين، وهنحفظها على حسابك.</p>
+            </div>
+          </div>
+          <form class="acct-form" id="recover-form" novalidate>
+            <input id="rec-pass" type="password" autocomplete="new-password" placeholder="كلمة السر الجديدة">
+            <input id="rec-pass2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة السر">
+            <div class="acct-actions">
+              <button class="btn btn-primary btn-sm" type="submit" id="rec-save">حفظ كلمة السر</button>
+            </div>
+            <p class="acct-msg" id="rec-msg"></p>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -975,17 +992,47 @@ function doSignOut(){
     syncNote('');
   });
 }
+/* ---------- password recovery ---------- */
+function isRecoveryLink(){
+  var h=(location.hash||'')+'&'+(location.search||'');
+  return /type=recovery/.test(h)||/[?&#]error_description=/.test(h);
+}
+function showRecover(on){
+  var box=$('acct-recover');if(!box)return;
+  box.hidden=!on;
+  if(on){
+    $('acct-out').hidden=true;$('acct-in').hidden=true;
+    var c=$('acct-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+function doRecover(){
+  var p1=$('rec-pass').value||'',p2=$('rec-pass2').value||'';
+  var msg=$('rec-msg');
+  function say(t,cls){if(msg){msg.textContent=t;msg.className='acct-msg'+(cls?' '+cls:'');}}
+  if(!sb){say('المزامنة مش متاحة دلوقتي — جرب تاني بعد شوية.','err');return;}
+  if(p1.length<6){say('كلمة السر لازم ٦ حروف على الأقل.','err');return;}
+  if(p1!==p2){say('كلمتين السر مش زي بعض.','err');return;}
+  say('بنحفظ…');
+  sb.auth.updateUser({password:p1}).then(function(r){
+    if(r.error){say(errText(r.error.message),'err');return;}
+    say('اتغيرت كلمة السر — دخلتك بقت شغالة.','ok');
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+    setTimeout(function(){showRecover(false);showAuth();},1200);
+  });
+}
 function wireAuth(){
   var f=$('acct-form');if(f)f.addEventListener('submit',function(e){e.preventDefault();doSignIn();});
   var su=$('acct-signup');if(su)su.addEventListener('click',doSignUp);
   var rs=$('acct-reset');if(rs)rs.addEventListener('click',doReset);
   var so=$('acct-signout');if(so)so.addEventListener('click',doSignOut);
+  var rf=$('recover-form');if(rf)rf.addEventListener('submit',function(e){e.preventDefault();doRecover();});
   var chip=$('acct-chip');if(chip)chip.addEventListener('click',function(){
     var c=$('acct-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
   });
 }
 function startAuth(){
   wireAuth();
+  if(isRecoveryLink()){showRecover(true);}
   if(!sb){showAuth();acctMsg('المزامنة مش متاحة دلوقتي — الموقع شغال والتقدم محفوظ على الجهاز.','err');return;}
   showAuth();
   sb.auth.getSession().then(function(r){
@@ -998,6 +1045,7 @@ function startAuth(){
     var u=sess?sess.user:null;
     var changed=(!!u)!==(!!authUser)||!!(u&&authUser&&u.id!==authUser.id);
     authUser=u;showAuth();
+    if(ev==='PASSWORD_RECOVERY'){showRecover(true);return;}
     if(changed&&authUser){pullAndMerge();subscribeRealtime();}
     if(!authUser&&rtChannel){try{sb.removeChannel(rtChannel);}catch(e){}rtChannel=null;}
   });
