@@ -341,6 +341,72 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
 .boot-in{display:grid;justify-items:center;gap:14px}
 .boot .brand-mark{width:52px;height:52px;border-radius:16px;font-size:24px}
 .boot-p{font-size:12.5px;color:var(--ink-faint)}
+
+/* ---------- playful layer ---------- */
+:root{
+  --pink:#F2A6C0;
+  --lemon:#F7D774;
+  --sky:#8FD3F4;
+  --lilac:#C0B0EE;
+  --note-bg:#241F31;
+  --note-line:#3B3452;
+  --pop:0 6px 0 -2px rgba(0,0,0,.5);
+}
+html[data-theme="light"]{
+  --pink:#E184A4;
+  --lemon:#E0AC2E;
+  --sky:#3F9BCB;
+  --lilac:#8B77D6;
+  --note-bg:#FFFDF3;
+  --note-line:#E9DDBB;
+  --pop:0 5px 0 -2px rgba(18,25,43,.16);
+}
+.hero-main{position:relative}
+.doodle{position:absolute;pointer-events:none;color:var(--brand);opacity:.22;line-height:0}
+.doodle-a{top:10px;inset-inline-end:14px;transform:rotate(12deg)}
+.doodle-b{bottom:10px;inset-inline-start:12px;transform:rotate(-9deg);color:var(--lemon);opacity:.4}
+.eyebrow{transform:rotate(-1.5deg)}
+.btn-primary{box-shadow:0 4px 0 -1px color-mix(in srgb,var(--brand-deep) 75%,black)}
+.btn-primary:active{box-shadow:none;transform:translateY(2px)}
+.btn-ghost:active{transform:translateY(1px)}
+.ring-card{position:relative}
+.ring-mood{position:absolute;top:8px;inset-inline-end:12px;font-size:20px;line-height:1;opacity:.9}
+.cat{line-height:1.2}
+.cat[data-cat="مذاكرة"]{--c:var(--brand)}
+.cat[data-cat="برمجة"]{--c:var(--blue)}
+.cat[data-cat="إنجليزي"]{--c:var(--amber)}
+.cat[data-cat="تاني"]{--c:var(--violet)}
+
+/* quote note */
+.quote-sec{margin-top:20px}
+.quote-card{
+  position:relative;padding:20px 18px 16px;border-radius:20px;
+  background:var(--note-bg);
+  border:2px solid var(--note-line);
+  box-shadow:var(--pop);
+  transform:rotate(-.6deg);
+  transition:transform .2s ease;
+}
+.quote-card:hover{transform:rotate(0)}
+.quote-card::before{
+  content:"";position:absolute;inset:7px;border-radius:14px;
+  border:2px dashed color-mix(in srgb,var(--note-line) 85%,transparent);
+  pointer-events:none;
+}
+.quote-card[data-i="1"]{border-color:color-mix(in srgb,var(--sky) 50%,var(--note-line))}
+.quote-card[data-i="2"]{border-color:color-mix(in srgb,var(--pink) 50%,var(--note-line))}
+.quote-card[data-i="3"]{border-color:color-mix(in srgb,var(--lilac) 50%,var(--note-line))}
+.quote-pin{position:absolute;top:-14px;inset-inline-start:16px;font-size:22px;line-height:1;transform:rotate(-14deg)}
+.quote-label{font-size:11px;font-weight:700;color:var(--ink-faint);letter-spacing:.02em}
+.quote-text{font-size:17.5px;font-weight:700;line-height:1.8;margin-top:7px;unicode-bidi:plaintext}
+.quote-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.quote-emoji{font-size:26px;line-height:1}
+.quote-next{
+  background:transparent;border:2px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:12px;font-weight:700;color:var(--ink-soft);
+}
+.quote-next:hover{border-color:var(--brand);color:var(--brand)}
+.quote-next:active{transform:translateY(1px)}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
   html{scroll-behavior:auto}
@@ -424,7 +490,9 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
 
     <section class="hero">
       <div class="card hero-main">
-        <span class="eyebrow">النهاردة</span>
+        <span class="doodle doodle-a" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2"/><circle cx="12" cy="12" r="2.4"/></svg></span>
+        <span class="doodle doodle-b" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.1 5.5.3-4.2 3.4 1.5 5.3L12 13.9 7.3 16.7l1.5-5.3L4.6 8l5.5-.3z"/></svg></span>
+        <span class="eyebrow">النهاردة ☀️</span>
         <h1 id="today-date">—</h1>
         <p class="hero-lead">أهلاً يا سمعان — دي خطة يومك. اكتب مهامك، وعلّم على اللي خلصته، وشوف تقدمك بيزيد.</p>
         <div class="hero-meta">
@@ -434,10 +502,23 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
       </div>
 
       <div class="card ring-card">
+        <span class="ring-mood" id="ring-mood" aria-hidden="true">🌱</span>
         <div class="ring" id="ring"></div>
         <div class="ring-info">
           <span class="badge" id="streak-badge">سلسلة ٠ يوم</span>
           <p class="ring-note" id="streak-note">—</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section quote-sec" aria-labelledby="quote-h">
+      <div class="quote-card" id="quote-card" data-i="0">
+        <span class="quote-pin" aria-hidden="true">📌</span>
+        <p class="quote-label" id="quote-h">حاجة معلّقة فوق المكتب</p>
+        <p class="quote-text" id="quote-text">—</p>
+        <div class="quote-foot">
+          <span class="quote-emoji" id="quote-emoji" aria-hidden="true">💪</span>
+          <button class="quote-next" id="quote-next" type="button">واحدة تانية ↺</button>
         </div>
       </div>
     </section>
@@ -459,7 +540,7 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
     <section class="section" aria-labelledby="add-h">
       <div class="section-head">
         <div>
-          <h2 id="add-h">مهمة جديدة</h2>
+          <h2 id="add-h">مهمة جديدة ✏️</h2>
           <p>اكتبها قصيرة، وحدد وقتها لو ليها وقت.</p>
         </div>
       </div>
@@ -476,10 +557,10 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
           <div class="field">
             <span class="lbl" id="cat-lbl">النوع</span>
             <div class="cats" id="cats" role="group" aria-labelledby="cat-lbl">
-              <button type="button" class="cat" data-cat="مذاكرة" aria-pressed="true">مذاكرة</button>
-              <button type="button" class="cat" data-cat="برمجة" aria-pressed="false">برمجة</button>
-              <button type="button" class="cat" data-cat="إنجليزي" aria-pressed="false">إنجليزي</button>
-              <button type="button" class="cat" data-cat="تاني" aria-pressed="false">تاني</button>
+              <button type="button" class="cat" data-cat="مذاكرة" aria-pressed="true">📚 مذاكرة</button>
+              <button type="button" class="cat" data-cat="برمجة" aria-pressed="false">💻 برمجة</button>
+              <button type="button" class="cat" data-cat="إنجليزي" aria-pressed="false">🔤 إنجليزي</button>
+              <button type="button" class="cat" data-cat="تاني" aria-pressed="false">✨ تاني</button>
             </div>
           </div>
         </div>
@@ -494,7 +575,7 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
     <section class="section" aria-labelledby="tasks-h">
       <div class="section-head">
         <div>
-          <h2 id="tasks-h">مهام النهاردة</h2>
+          <h2 id="tasks-h">مهام النهاردة ✅</h2>
           <p id="tasks-sub">—</p>
         </div>
         <span class="chip" id="tasks-count">٠</span>
@@ -505,7 +586,7 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
     <section class="section" aria-labelledby="week-h">
       <div class="section-head">
         <div>
-          <h2 id="week-h">آخر ٧ أيام</h2>
+          <h2 id="week-h">آخر ٧ أيام 📈</h2>
           <p>كل عمود يوم: قد إيه خلصت منه.</p>
         </div>
       </div>
@@ -517,7 +598,7 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
     <section class="section" aria-labelledby="cal-h">
       <div class="section-head">
         <div>
-          <h2 id="cal-h">التقويم</h2>
+          <h2 id="cal-h">التقويم 🗓️</h2>
           <p>الشهر كله في نظرة: كل يوم وخلصت منه قد إيه. دوس على أي يوم تشوف مهامه.</p>
         </div>
       </div>
@@ -544,7 +625,7 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
         <div class="masar-top">
           <span class="masar-ico" aria-hidden="true">م</span>
           <div>
-            <h3 id="masar-h">مسار · درس النهاردة</h3>
+            <h3 id="masar-h">مسار · درس النهاردة 🎧</h3>
             <div class="lesson-title" id="lesson-title">—</div>
             <div class="lesson-meta" id="lesson-meta"></div>
           </div>
@@ -580,6 +661,42 @@ var WD=['الأحد','الاتنين','التلات','الأربع','الخمي�
 var ICON_PENCIL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 var ICON_TRASH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 var ICON_CLOCK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var QUOTES=[
+{t:'مش كل يوم هتبقى فايق. المهم إنك تفتح الكتاب حتى لو مش فايق.',e:'💪'},
+{t:'صفحة النهاردة أحسن من عشرة بكرة.',e:'📄'},
+{t:'لو مش فاهم، يبقى إنت بتتعلم. كمّل.',e:'🧠'},
+{t:'٢٥ دقيقة تركيز أحسن من ٣ ساعات بتقلّب في الكتاب.',e:'⏳'},
+{t:'الامتحان بيسأل على اللي ذاكرته، مش على اللي كنت ناوي تذاكره.',e:'📝'},
+{t:'خد بريك ٥ دقايق، بس اتمشى ومتفتحش الموبايل.',e:'🚶'},
+{t:'إنت بتبني نفسك حتة حتة، ومفيش حتة بتضيع.',e:'🧱'},
+{t:'امبارح خلص، وبكرة مش مضمون. النهاردة هو اللي في إيدك.',e:'🌤️'},
+{t:'كل غلطة في سؤال بتقربك من إنك متغلطش فيه في الامتحان.',e:'🎯'},
+{t:'مش محتاج تبقى الأذكى، محتاج تبقى اللي كمّل.',e:'🐢'},
+{t:'قلم وورقة و١٠ دقايق. كده بتبدأ.',e:'✏️'},
+{t:'الشخص اللي عايز تبقى بعده سنتين، بيذاكر دلوقتي.',e:'🌱'},
+{t:'ركّز على الدرس اللي قدامك، مش على المنهج كله.',e:'🔍'},
+{t:'لما تحس إنك خلاص، نام ٢٠ دقيقة وارجع. مش كسل، ده مخ تعبان.',e:'😴'},
+{t:'ساعة كل يوم لمدة شهر، وبعدها إنت شخص تاني.',e:'📅'},
+{t:'مفيش حد فاهم كل حاجة. الفرق إن حد كمّل وحد وقف.',e:'🚀'},
+{t:'سيب الموبايل في أوضة تانية. ٢٥ دقيقة بس.',e:'📵'},
+{t:'النهاردة ده مش بروفة، ده يوم من حياتك.',e:'☀️'}
+];
+var CAT_E={'مذاكرة':'📚','برمجة':'💻','إنجليزي':'🔤','تاني':'✨'};
+function catLabel(c){return (CAT_E[c]?CAT_E[c]+' ':'')+esc(c);}
+function dayIdx(){
+  var now=new Date();
+  var start=new Date(now.getFullYear(),0,0);
+  var n=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-start)/86400000);
+  return ((n%QUOTES.length)+QUOTES.length)%QUOTES.length;
+}
+var qOff=0;
+function renderQuote(){
+  var i=((dayIdx()+qOff)%QUOTES.length+QUOTES.length)%QUOTES.length,q=QUOTES[i];
+  var t=$('quote-text'),e=$('quote-emoji'),c=$('quote-card');
+  if(t)t.textContent=q.t;
+  if(e)e.textContent=q.e;
+  if(c)c.setAttribute('data-i',String(i%4));
+}
 var ICON_FLAME='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s5 4.5 5 9a5 5 0 0 1-10 0c0-1.5.6-2.8 1.4-3.8.3 1.6 1.2 2.3 2.1 2.3 1 0 1.6-.8 1.6-1.8 0-1.7-1.1-3.6-1.1-5.7z"/></svg>';
 
 function A(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
@@ -663,6 +780,8 @@ function renderHero(){
   for(var i=0;i<7;i++){var s=statsOf(iso(shift(new Date(),-i)));if(s.total){sum+=s.pct;cnt++;}}
   $('chip-week').innerHTML='متوسط الأسبوع '+A(cnt?Math.round((sum/cnt)*100):0)+'٪';
 
+  var mood=!st.total?'🌱':(pct>=1?'🎉':(pct>=0.6?'😎':(st.done?'🙂':'😴')));
+  if($('ring-mood'))$('ring-mood').textContent=mood;
   $('streak-badge').innerHTML=ICON_FLAME+'<span>'+(n?('سلسلة '+daysWord(n)):'لسه مفيش سلسلة')+'</span>';
   var note;
   if(!st.total)note='لسه مفيش مهام النهاردة. مهمة واحدة صغيرة وتبدأ السلسلة.';
@@ -676,13 +795,13 @@ function renderTasks(){
   $('tasks-count').textContent=A(l.length);
   $('tasks-sub').textContent=l.length?('خلصت '+A(st.done)+' من '+A(l.length)):'لسه فاضي.';
   if(!l.length){
-    host.innerHTML='<div class="empty">مفيش مهام النهاردة لسه.<br>اكتب أول مهمة من الفورم اللي فوق.</div>';
+    host.innerHTML='<div class="empty"><span style="font-size:22px">🌱</span><br>مفيش مهام النهاردة لسه.<br>اكتب أول مهمة من الفورم اللي فوق.</div>';
     return;
   }
   host.innerHTML=l.map(function(t){
     var meta='';
     if(t.time)meta+='<span class="time">'+ICON_CLOCK+fmtTime(t.time)+'</span>';
-    if(t.cat)meta+='<span class="tag" data-cat="'+esc(t.cat)+'">'+esc(t.cat)+'</span>';
+    if(t.cat)meta+='<span class="tag" data-cat="'+esc(t.cat)+'">'+catLabel(t.cat)+'</span>';
     return '<div class="task'+(t.done?' is-done':'')+'" data-id="'+esc(t.id)+'">'+
       '<button class="check" type="button" role="checkbox" aria-checked="'+(t.done?'true':'false')+'" aria-label="'+esc(t.title)+'" data-act="toggle">'+
         '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+
@@ -764,7 +883,7 @@ function renderCalDay(){
   var rows=l.map(function(t){
     var meta='';
     if(t.time)meta+='<span class="time">'+ICON_CLOCK+fmtTime(t.time)+'</span>';
-    if(t.cat)meta+='<span class="tag" data-cat="'+esc(t.cat)+'">'+esc(t.cat)+'</span>';
+    if(t.cat)meta+='<span class="tag" data-cat="'+esc(t.cat)+'">'+catLabel(t.cat)+'</span>';
     return '<div class="cal-row'+(t.done?' done':'')+'">'+
       '<span class="mk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'+
       '<div><div class="cal-row-t">'+esc(t.title)+'</div><div class="cal-row-m">'+meta+'</div></div></div>';
@@ -797,7 +916,7 @@ $('cal-day').addEventListener('click',function(e){
   if(e.target.closest('#cal-close')){calSel=null;renderCal();}
 });
 
-function renderAll(){renderDate();renderHero();renderTasks();renderWeek();renderCal();renderLesson();}
+function renderAll(){renderDate();renderHero();renderQuote();renderTasks();renderWeek();renderCal();renderLesson();}
 
 /* ---------- form ---------- */
 function setCat(c){
@@ -1104,6 +1223,7 @@ function wireAuth(){
   var rs=$('gate-reset');if(rs)rs.addEventListener('click',doReset);
   var so=$('acct-signout');if(so)so.addEventListener('click',doSignOut);
   var rf=$('recover-form');if(rf)rf.addEventListener('submit',function(e){e.preventDefault();doRecover();});
+  var qn=$('quote-next');if(qn)qn.addEventListener('click',function(){qOff++;renderQuote();});
   var chip=$('acct-chip');if(chip)chip.addEventListener('click',function(){
     var c=$('acct-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
   });
