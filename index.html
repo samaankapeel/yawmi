@@ -914,8 +914,9 @@ function subscribeRealtime(){
 function showAuth(){
   var signed=!!authUser;
   var out=$('acct-out'),inn=$('acct-in'),chip=$('acct-chip');
-  if(out)out.hidden=signed;
-  if(inn)inn.hidden=!signed;
+  var rec=!!($('acct-recover')&&!$('acct-recover').hidden);
+  if(out)out.hidden=signed||rec;
+  if(inn)inn.hidden=!signed||rec;
   if(chip){chip.hidden=false;chip.textContent=signed?'حسابك':'دخول';}
   if(signed){
     var em=authUser.email||'';
