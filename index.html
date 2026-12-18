@@ -232,6 +232,53 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
 .wd.is-today .wl{color:var(--brand)}
 .wp{font-size:10px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
 
+/* ---------- calendar ---------- */
+.cal-card{padding:14px 12px 12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cal-title{font-weight:700;font-size:15px}
+.cal-nav{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card-2);color:var(--ink-soft);display:grid;place-items:center;
+  font-size:19px;line-height:1;padding:0;
+}
+.cal-nav:hover{border-color:var(--ink-faint);color:var(--ink)}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 auto 7px;max-width:400px}
+.cal-dow span{text-align:center;font-size:10.5px;font-weight:600;color:var(--ink-faint)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;direction:rtl;max-width:400px;margin:0 auto}
+.cal-cell{
+  aspect-ratio:1;display:grid;place-items:center;padding:0;border-radius:12px;
+  background:transparent;border:1px solid transparent;
+}
+.cal-cell:hover{background:var(--card-2)}
+.cal-ring{width:34px;height:34px;border-radius:50%;position:relative;display:grid;place-items:center;background:var(--card-2)}
+.cal-ring::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card)}
+.cal-num{position:relative;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.cal-cell.is-future .cal-num,.cal-cell.is-empty .cal-num{color:var(--ink-faint)}
+.cal-cell.is-today{border-color:color-mix(in srgb,var(--brand) 50%,transparent)}
+.cal-cell.is-today .cal-num{color:var(--brand);font-weight:700}
+.cal-cell.is-sel{background:var(--brand-tint);border-color:var(--brand)}
+.cal-cell.is-sel.is-today{box-shadow:inset 0 0 0 1px var(--brand)}
+.cal-today-btn{
+  margin-top:10px;display:inline-flex;align-items:center;gap:6px;
+  background:transparent;border:1px solid var(--line);color:var(--ink-soft);
+  border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;
+}
+.cal-today-btn:hover{border-color:var(--ink-faint);color:var(--ink)}
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:11px;font-size:11px;color:var(--ink-faint)}
+.cal-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+.cal-day{padding:16px;margin-top:12px}
+.cal-day-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cal-day-title{font-weight:700;font-size:15px}
+.cal-day-sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+.cal-day-list{margin-top:11px;display:grid;gap:9px}
+.cal-row{display:flex;align-items:flex-start;gap:9px;font-size:14px}
+.cal-row .mk{width:18px;height:18px;border-radius:6px;border:2px solid var(--line);flex:none;margin-top:3px;display:grid;place-items:center;color:transparent}
+.cal-row.done .mk{background:var(--brand);border-color:var(--brand);color:var(--brand-mark-ink)}
+.cal-row.done .cal-row-t{color:var(--ink-faint);text-decoration:line-through}
+.cal-row-t{word-break:break-word;unicode-bidi:plaintext}
+.cal-row-m{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.cal-empty{font-size:13.5px;color:var(--ink-faint);padding:8px 0 2px}
+
 /* ---------- masar card ---------- */
 .masar{padding:18px;display:grid;gap:12px}
 .masar-top{display:flex;gap:12px;align-items:flex-start}
@@ -350,6 +397,31 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
       <div class="card week-card">
         <div class="week" id="week"></div>
       </div>
+    </section>
+
+    <section class="section" aria-labelledby="cal-h">
+      <div class="section-head">
+        <div>
+          <h2 id="cal-h">التقويم</h2>
+          <p>الشهر كله في نظرة: كل يوم وخلصت منه قد إيه. دوس على أي يوم تشوف مهامه.</p>
+        </div>
+      </div>
+      <div class="card cal-card">
+        <div class="cal-head">
+          <button class="cal-nav" id="cal-prev" type="button" aria-label="الشهر اللي فات">&#8250;</button>
+          <div class="cal-title" id="cal-title">—</div>
+          <button class="cal-nav" id="cal-next" type="button" aria-label="الشهر اللي جاي">&#8249;</button>
+        </div>
+        <div class="cal-dow" id="cal-dow"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <button class="cal-today-btn" id="cal-today-btn" type="button" hidden>ارجع للنهاردة</button>
+        <div class="cal-legend">
+          <span><i style="background:var(--brand)"></i>يوم كامل</span>
+          <span><i style="background:var(--amber)"></i>جزء منه</span>
+          <span><i style="background:var(--line)"></i>مفيش مهام</span>
+        </div>
+      </div>
+      <div class="card cal-day" id="cal-day" hidden></div>
     </section>
 
     <section class="section" aria-labelledby="masar-h">
@@ -535,7 +607,80 @@ function renderLesson(){
     '<span class="chip">'+ICON_CLOCK+A(LD_MINS[idx])+' دقيقة</span>';
 }
 
-function renderAll(){renderDate();renderHero();renderTasks();renderWeek();renderLesson();}
+/* ---------- calendar ---------- */
+var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DOW_SHORT=['أحد','اثنين','تلات','أربع','خميس','جمعة','سبت'];
+var calCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+var calSel=null;
+var dayFmt=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+
+function calKey(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+
+function renderCal(){
+  var y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $('cal-title').textContent=MONTHS[m]+' '+A(y);
+  var nowD=new Date();
+  $('cal-today-btn').hidden=(y===nowD.getFullYear()&&m===nowD.getMonth());
+  if(!$('cal-dow').childNodes.length){
+    $('cal-dow').innerHTML=DOW_SHORT.map(function(w){return '<span>'+w+'</span>';}).join('');
+  }
+  var first=new Date(y,m,1),startDow=first.getDay(),days=new Date(y,m+1,0).getDate();
+  var html='';
+  for(var d=1;d<=days;d++){
+    var k=calKey(y,m,d),s=statsOf(k),p=Math.round(s.pct*100),col=((startDow+d-1)%7)+1;
+    var ringCol=s.total===0?'var(--line)':(s.done===s.total?'var(--brand)':'var(--amber)');
+    var cls='cal-cell'+(k===TODAY?' is-today':'')+(k>TODAY?' is-future':'')+(k===calSel?' is-sel':'')+(s.total===0?' is-empty':'');
+    var lbl=dayFmt.format(parseISO(k))+(s.total?(' — خلصت '+A(p)+'٪'):' — مفيش مهام');
+    html+='<button type="button" class="'+cls+'" data-day="'+k+'" style="grid-column:'+col+'" aria-label="'+esc(lbl)+'"'+(k===calSel?' aria-current="true"':'')+'>'+
+      '<span class="cal-ring" style="background:conic-gradient('+ringCol+' '+(p*3.6).toFixed(1)+'deg, var(--card-2) 0)">'+
+      '<span class="cal-num">'+A(d)+'</span></span></button>';
+  }
+  $('cal-grid').innerHTML=html;
+  renderCalDay();
+}
+
+function renderCalDay(){
+  var host=$('cal-day');
+  if(!calSel){host.hidden=true;host.innerHTML='';return;}
+  var s=statsOf(calSel),l=sortedTasks(calSel),p=Math.round(s.pct*100);
+  var sub=s.total?('خلصت '+A(s.done)+' من '+A(s.total)+' · '+A(p)+'٪'):'مفيش مهام مسجلة في اليوم ده';
+  var rows=l.map(function(t){
+    var meta='';
+    if(t.time)meta+='<span class="time">'+ICON_CLOCK+fmtTime(t.time)+'</span>';
+    if(t.cat)meta+='<span class="tag" data-cat="'+esc(t.cat)+'">'+esc(t.cat)+'</span>';
+    return '<div class="cal-row'+(t.done?' done':'')+'">'+
+      '<span class="mk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'+
+      '<div><div class="cal-row-t">'+esc(t.title)+'</div><div class="cal-row-m">'+meta+'</div></div></div>';
+  }).join('');
+  host.innerHTML='<div class="cal-day-head"><div>'+
+    '<div class="cal-day-title">'+esc(dayFmt.format(parseISO(calSel)))+'</div>'+
+    '<div class="cal-day-sub">'+sub+'</div></div>'+
+    '<button class="ico-btn" type="button" id="cal-close" aria-label="إغلاق">'+
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'+
+    (l.length?('<div class="cal-day-list">'+rows+'</div>'):'<div class="cal-empty">مفيش مهام مسجلة في اليوم ده.</div>');
+  host.hidden=false;
+}
+
+$('cal-prev').addEventListener('click',function(){
+  calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCal();
+});
+$('cal-next').addEventListener('click',function(){
+  calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderCal();
+});
+$('cal-today-btn').addEventListener('click',function(){
+  var n=new Date();calCursor=new Date(n.getFullYear(),n.getMonth(),1);renderCal();
+});
+$('cal-grid').addEventListener('click',function(e){
+  var b=e.target.closest('.cal-cell');if(!b)return;
+  var k=b.getAttribute('data-day');
+  calSel=(calSel===k)?null:k;
+  renderCal();
+});
+$('cal-day').addEventListener('click',function(e){
+  if(e.target.closest('#cal-close')){calSel=null;renderCal();}
+});
+
+function renderAll(){renderDate();renderHero();renderTasks();renderWeek();renderCal();renderLesson();}
 
 /* ---------- form ---------- */
 function setCat(c){
