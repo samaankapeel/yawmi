@@ -319,6 +319,19 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
 .cal-row-t{word-break:break-word;unicode-bidi:plaintext}
 .cal-row-m{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
 .cal-empty{font-size:13.5px;color:var(--ink-faint);padding:8px 0 2px}
+.cal-row-body{flex:1;min-width:0}
+.cal-row .check{width:24px;height:24px;border-radius:8px;margin-top:1px}
+.cal-row .acts{margin-top:-2px}
+.cal-row .ico-btn{width:30px;height:30px;border-radius:9px}
+.cal-edit{display:block}
+.cal-edit-in{display:grid;gap:11px;width:100%;padding:2px 0 2px}
+.cal-edit-in input[type="text"],.cal-edit-in input[type="time"]{padding:10px 12px;font-size:14.5px}
+.ce-row{display:grid;gap:11px;grid-template-columns:1fr}
+@media (min-width:560px){ .ce-row{grid-template-columns:130px 1fr} }
+.day-add{margin-top:15px;padding-top:15px;border-top:1px solid var(--line);display:grid;gap:12px}
+.day-add input[type="text"],.day-add input[type="time"]{padding:10px 12px;font-size:14.5px}
+.day-add-row{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:560px){ .day-add-row{grid-template-columns:130px 1fr} }
 
 /* ---------- masar card ---------- */
 .masar{padding:18px;display:grid;gap:12px}
@@ -618,7 +631,7 @@ html[data-theme="light"]{
       <div class="section-head">
         <div>
           <h2 id="cal-h">التقويم 🗓️</h2>
-          <p>الشهر كله في نظرة: كل يوم وخلصت منه قد إيه. دوس على أي يوم تشوف مهامه.</p>
+          <p>الشهر كله في نظرة: كل يوم وخلصت منه قد إيه. دوس على أي يوم تشوف مهامه وتضيف وتعدّل فيه — حتى لو اليوم خلص.</p>
         </div>
       </div>
       <div class="card cal-card">
@@ -636,7 +649,43 @@ html[data-theme="light"]{
           <span><i style="background:var(--line)"></i>مفيش مهام</span>
         </div>
       </div>
-      <div class="card cal-day" id="cal-day" hidden></div>
+      <div class="card cal-day" id="cal-day" hidden>
+        <div class="cal-day-head">
+          <div>
+            <div class="cal-day-title" id="cal-day-title">—</div>
+            <div class="cal-day-sub" id="cal-day-sub">—</div>
+          </div>
+          <button class="ico-btn" type="button" id="cal-close" aria-label="إغلاق">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="cal-day-list" id="cal-day-list"></div>
+        <form class="day-add" id="day-add-form" novalidate>
+          <div class="field">
+            <label for="d-title">ضيف مهمة في اليوم ده</label>
+            <input id="d-title" type="text" maxlength="120" autocomplete="off" placeholder="مثال: مراجعة درس الإنجليزي">
+          </div>
+          <div class="day-add-row">
+            <div class="field">
+              <label for="d-time">الوقت (اختياري)</label>
+              <input id="d-time" type="time">
+            </div>
+            <div class="field">
+              <span class="lbl" id="d-cat-lbl">النوع</span>
+              <div class="cats" id="d-cats" role="group" aria-labelledby="d-cat-lbl">
+                <button type="button" class="cat" data-cat="مذاكرة" aria-pressed="true">📚 مذاكرة</button>
+                <button type="button" class="cat" data-cat="برمجة" aria-pressed="false">💻 برمجة</button>
+                <button type="button" class="cat" data-cat="إنجليزي" aria-pressed="false">🔤 إنجليزي</button>
+                <button type="button" class="cat" data-cat="تاني" aria-pressed="false">✨ تاني</button>
+              </div>
+            </div>
+          </div>
+          <div class="add-actions">
+            <button class="btn btn-primary btn-sm" type="submit">أضف لليوم ده</button>
+            <span class="hint" id="d-hint">أي تعديل هنا بيتحفظ على حسابك وبيظهر على أجهزتك.</span>
+          </div>
+        </form>
+      </div>
     </section>
 
     <section class="section" aria-labelledby="masar-h">
@@ -764,6 +813,28 @@ function sortedTasks(d){
   l.sort(function(a,b){var ta=a.time||'99:99',tb=b.time||'99:99';if(ta!==tb)return ta<tb?-1:1;return (a.created||0)-(b.created||0);});
   return l;
 }
+function findTask(d,id){var l=dayTasks(d);for(var i=0;i<l.length;i++){if(l[i].id===id)return l[i];}return null;}
+function addTask(d,o){
+  var list=state.tasks[d]||(state.tasks[d]=[]);
+  list.push({id:'t'+Date.now()+Math.floor(Math.random()*1000),title:o.title,time:o.time||'',cat:o.cat||'مذاكرة',done:false,created:Date.now(),upd:Date.now()});
+}
+function updateTask(d,id,f){
+  var t=findTask(d,id);if(!t)return null;
+  if(f.title!==undefined)t.title=f.title;
+  if(f.time!==undefined)t.time=f.time;
+  if(f.cat!==undefined)t.cat=f.cat;
+  t.upd=Date.now();
+  return t;
+}
+function toggleTask(d,id){
+  var t=findTask(d,id);if(!t)return null;
+  t.done=!t.done;t.doneAt=t.done?Date.now():null;t.upd=Date.now();
+  return t;
+}
+function removeTask(d,id){
+  state.tasks[d]=dayTasks(d).filter(function(x){return x.id!==id;});
+  state.del=state.del||{};state.del[id]=Date.now();
+}
 function fmtTime(t){
   if(!t)return '';
   var p=String(t).split(':'),h=+p[0],m=p[1]||'00',suf=h<12?'ص':'م',h12=h%12||12;
@@ -886,6 +957,7 @@ var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يو
 var DOW_SHORT=['أحد','اثنين','تلات','أربع','خميس','جمعة','سبت'];
 var calCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 var calSel=null;
+var calEditId=null,calEditCat='مذاكرة',dayCat='مذاكرة';
 var dayFmt=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 
 function calKey(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
@@ -913,25 +985,46 @@ function renderCal(){
   renderCalDay();
 }
 
-function renderCalDay(){
-  var host=$('cal-day');
-  if(!calSel){host.hidden=true;host.innerHTML='';return;}
-  var s=statsOf(calSel),l=sortedTasks(calSel),p=Math.round(s.pct*100);
-  var sub=s.total?('خلصت '+A(s.done)+' من '+A(s.total)+' · '+A(p)+'٪'):'مفيش مهام مسجلة في اليوم ده';
-  var rows=l.map(function(t){
-    var meta='';
-    if(t.time)meta+='<span class="time">'+ICON_CLOCK+fmtTime(t.time)+'</span>';
-    if(t.cat)meta+='<span class="tag" data-cat="'+esc(t.cat)+'">'+catLabel(t.cat)+'</span>';
-    return '<div class="cal-row'+(t.done?' done':'')+'">'+
-      '<span class="mk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'+
-      '<div><div class="cal-row-t">'+esc(t.title)+'</div><div class="cal-row-m">'+meta+'</div></div></div>';
+function calRowHTML(t){
+  var meta='';
+  if(t.time)meta+='<span class="time">'+ICON_CLOCK+fmtTime(t.time)+'</span>';
+  if(t.cat)meta+='<span class="tag" data-cat="'+esc(t.cat)+'">'+catLabel(t.cat)+'</span>';
+  return '<div class="cal-row'+(t.done?' done':'')+'" data-id="'+esc(t.id)+'">'+
+    '<button class="check" type="button" role="checkbox" aria-checked="'+(t.done?'true':'false')+'" aria-label="'+esc(t.title)+'" data-act="toggle">'+
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+
+    '</button>'+
+    '<div class="cal-row-body"><div class="cal-row-t">'+esc(t.title)+'</div><div class="cal-row-m">'+meta+'</div></div>'+
+    '<div class="acts">'+
+      '<button class="ico-btn" type="button" data-act="edit" aria-label="تعديل" title="تعديل">'+ICON_PENCIL+'</button>'+
+      '<button class="ico-btn del" type="button" data-act="del" aria-label="حذف" title="حذف">'+ICON_TRASH+'</button>'+
+    '</div></div>';
+}
+function calEditHTML(t){
+  var cats=['مذاكرة','برمجة','إنجليزي','تاني'].map(function(c){
+    return '<button type="button" class="cat" data-cat="'+esc(c)+'" aria-pressed="'+(calEditCat===c?'true':'false')+'">'+catLabel(c)+'</button>';
   }).join('');
-  host.innerHTML='<div class="cal-day-head"><div>'+
-    '<div class="cal-day-title">'+esc(dayFmt.format(parseISO(calSel)))+'</div>'+
-    '<div class="cal-day-sub">'+sub+'</div></div>'+
-    '<button class="ico-btn" type="button" id="cal-close" aria-label="إغلاق">'+
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'+
-    (l.length?('<div class="cal-day-list">'+rows+'</div>'):'<div class="cal-empty">مفيش مهام مسجلة في اليوم ده.</div>');
+  return '<div class="cal-row cal-edit" data-id="'+esc(t.id)+'">'+
+    '<div class="cal-edit-in">'+
+      '<div class="field"><label>المهمة</label>'+
+      '<input class="ce-title" type="text" maxlength="120" autocomplete="off" value="'+esc(t.title)+'"></div>'+
+      '<div class="ce-row">'+
+        '<div class="field"><label>الوقت (اختياري)</label><input class="ce-time" type="time" value="'+esc(t.time||'')+'"></div>'+
+        '<div class="field"><span class="lbl">النوع</span><div class="cats ce-cats">'+cats+'</div></div>'+
+      '</div>'+
+      '<div class="add-actions">'+
+        '<button class="btn btn-primary btn-sm" type="button" data-act="save">حفظ التعديل</button>'+
+        '<button class="btn btn-ghost btn-sm" type="button" data-act="cancel">إلغاء</button>'+
+      '</div>'+
+    '</div></div>';
+}
+
+function renderCalDay(){
+  var host=$('cal-day'),list=$('cal-day-list');
+  if(!calSel){host.hidden=true;calEditId=null;if(list)list.innerHTML='';return;}
+  var s=statsOf(calSel),l=sortedTasks(calSel),p=Math.round(s.pct*100),isToday=calSel===TODAY;
+  $('cal-day-title').textContent=dayFmt.format(parseISO(calSel))+(isToday?' · النهاردة':'');
+  $('cal-day-sub').textContent=(s.total?('خلصت '+A(s.done)+' من '+A(s.total)+' · '+A(p)+'٪'):'مفيش مهام في اليوم ده لسه')+(isToday?'':' — تضيف وتعدّل براحتك');
+  list.innerHTML=l.length?l.map(function(t){return t.id===calEditId?calEditHTML(t):calRowHTML(t);}).join(''):'<div class="cal-empty">مفيش مهام في اليوم ده. ضيف واحدة من تحت.</div>';
   host.hidden=false;
 }
 
@@ -948,10 +1041,69 @@ $('cal-grid').addEventListener('click',function(e){
   var b=e.target.closest('.cal-cell');if(!b)return;
   var k=b.getAttribute('data-day');
   calSel=(calSel===k)?null:k;
+  calEditId=null;
   renderCal();
+  if(calSel){var c=$('cal-day');if(c)try{c.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(err){c.scrollIntoView();}}
 });
-$('cal-day').addEventListener('click',function(e){
-  if(e.target.closest('#cal-close')){calSel=null;renderCal();}
+$('cal-close').addEventListener('click',function(){calSel=null;calEditId=null;renderCal();});
+
+function saveCalEdit(row,id){
+  if(!calSel||!row)return;
+  var ti=row.querySelector('.ce-title'),tm=row.querySelector('.ce-time');
+  var title=((ti&&ti.value)||'').trim().replace(/\s+/g,' ');
+  if(!title){$('d-hint').textContent='اكتب اسم المهمة الأول.';if(ti)ti.focus();return;}
+  updateTask(calSel,id,{title:title,time:(tm&&tm.value)||'',cat:calEditCat});
+  if(editingId===id)resetForm();
+  calEditId=null;$('d-hint').textContent='';
+  save();renderAll();
+}
+$('cal-day-list').addEventListener('click',function(e){
+  var cat=e.target.closest('.ce-cats .cat');
+  if(cat){
+    calEditCat=cat.getAttribute('data-cat');
+    Array.prototype.forEach.call(this.querySelectorAll('.ce-cats .cat'),function(b){b.setAttribute('aria-pressed',b===cat?'true':'false');});
+    return;
+  }
+  var btn=e.target.closest('[data-act]');if(!btn)return;
+  var row=e.target.closest('.cal-row');if(!row)return;
+  var id=row.getAttribute('data-id'),act=btn.getAttribute('data-act');
+  var t=findTask(calSel,id);if(!t)return;
+  if(act==='toggle'){
+    toggleTask(calSel,id);save();renderAll();
+  }else if(act==='edit'){
+    calEditId=id;calEditCat=t.cat||'مذاكرة';renderCalDay();
+    var f=$('cal-day-list').querySelector('.ce-title');if(f)try{f.focus();}catch(err){}
+  }else if(act==='cancel'){
+    calEditId=null;$('d-hint').textContent='';renderCalDay();
+  }else if(act==='save'){
+    saveCalEdit(row,id);
+  }else if(act==='del'){
+    if(!window.confirm('تحذف «'+t.title+'» من اليوم ده؟'))return;
+    removeTask(calSel,id);
+    if(editingId===id)resetForm();
+    calEditId=null;$('d-hint').textContent='';
+    save();renderAll();
+  }
+});
+$('cal-day-list').addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  var tg=e.target;
+  if(!tg||!(tg.classList.contains('ce-title')||tg.classList.contains('ce-time')))return;
+  var row=tg.closest('.cal-row');if(!row)return;
+  e.preventDefault();saveCalEdit(row,row.getAttribute('data-id'));
+});
+$('d-cats').addEventListener('click',function(e){
+  var b=e.target.closest('.cat');if(b)setDayCat(b.getAttribute('data-cat'));
+});
+$('day-add-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!calSel)return;
+  var title=$('d-title').value.trim().replace(/\s+/g,' ');
+  if(!title){$('d-hint').textContent='اكتب اسم المهمة الأول.';$('d-title').focus();return;}
+  addTask(calSel,{title:title,time:$('d-time').value||'',cat:dayCat});
+  $('d-title').value='';$('d-time').value='';$('d-hint').textContent='';
+  setDayCat('مذاكرة');
+  save();renderAll();
 });
 
 function renderAll(){renderDate();renderHero();renderQuote();renderTasks();renderWeek();renderCal();renderLesson();}
@@ -959,7 +1111,13 @@ function renderAll(){renderDate();renderHero();renderQuote();renderTasks();rende
 /* ---------- form ---------- */
 function setCat(c){
   pickedCat=c;
-  Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(b){
+  Array.prototype.forEach.call(document.querySelectorAll('#cats .cat'),function(b){
+    b.setAttribute('aria-pressed',b.getAttribute('data-cat')===c?'true':'false');
+  });
+}
+function setDayCat(c){
+  dayCat=c;
+  Array.prototype.forEach.call(document.querySelectorAll('#d-cats .cat'),function(b){
     b.setAttribute('aria-pressed',b.getAttribute('data-cat')===c?'true':'false');
   });
 }
@@ -976,25 +1134,21 @@ $('add-form').addEventListener('submit',function(e){
   var title=$('t-title').value.trim().replace(/\s+/g,' ');
   if(!title){$('form-hint').textContent='اكتب اسم المهمة الأول.';$('t-title').focus();return;}
   var time=$('t-time').value||'';
-  var list=state.tasks[TODAY]||(state.tasks[TODAY]=[]);
   if(editingId){
-    for(var i=0;i<list.length;i++){
-      if(list[i].id===editingId){list[i].title=title;list[i].time=time;list[i].cat=pickedCat;}
-    }
+    updateTask(TODAY,editingId,{title:title,time:time,cat:pickedCat});
   }else{
-    list.push({id:'t'+Date.now()+Math.floor(Math.random()*1000),title:title,time:time,cat:pickedCat,done:false,created:Date.now()});
+    addTask(TODAY,{title:title,time:time,cat:pickedCat});
   }
   save();resetForm();renderAll();
 });
 $('tasks').addEventListener('click',function(e){
   var btn=e.target.closest('[data-act]');if(!btn)return;
   var row=e.target.closest('.task');if(!row)return;
-  var id=row.getAttribute('data-id'),list=state.tasks[TODAY]||[],t=null;
-  for(var i=0;i<list.length;i++){if(list[i].id===id)t=list[i];}
+  var id=row.getAttribute('data-id'),t=findTask(TODAY,id);
   if(!t)return;
   var act=btn.getAttribute('data-act');
   if(act==='toggle'){
-    t.done=!t.done;t.doneAt=t.done?Date.now():null;save();renderAll();
+    toggleTask(TODAY,id);save();renderAll();
   }else if(act==='edit'){
     editingId=id;$('t-title').value=t.title;$('t-time').value=t.time||'';setCat(t.cat||'مذاكرة');
     $('submit-btn').textContent='حفظ التعديل';$('cancel-edit').hidden=false;
@@ -1002,8 +1156,7 @@ $('tasks').addEventListener('click',function(e){
     $('add-h').scrollIntoView({behavior:'smooth',block:'center'});$('t-title').focus();
   }else if(act==='del'){
     if(!window.confirm('تحذف «'+t.title+'»؟'))return;
-    state.tasks[TODAY]=list.filter(function(x){return x.id!==id;});
-    state.del=state.del||{};state.del[id]=Date.now();
+    removeTask(TODAY,id);
     save();resetForm();renderAll();
   }
 });
@@ -1066,7 +1219,18 @@ function mergeStates(local,remote){
     theirs.forEach(function(t){
       var cur=map[t.id];
       if(!cur){map[t.id]=t;return;}
-      if(t.done&&!cur.done){cur.done=true;cur.doneAt=t.doneAt||Date.now();}
+      var a=+cur.upd||0,b=+t.upd||0;
+      if(a!==b){
+        var win=b>a?t:cur,lose=b>a?cur:t;
+        lose.title=win.title;
+        lose.time=win.time||'';
+        lose.cat=win.cat||lose.cat;
+        lose.done=!!win.done;
+        lose.doneAt=win.done?(win.doneAt||Date.now()):null;
+        lose.upd=win.upd;
+        return;
+      }
+      if(t.done&&!cur.done){cur.done=true;cur.doneAt=t.doneAt||Date.now();cur.upd=Date.now();}
       if(!cur.time&&t.time)cur.time=t.time;
       if(!cur.cat&&t.cat)cur.cat=t.cat;
       if((!cur.title||!String(cur.title).trim())&&t.title)cur.title=t.title;
