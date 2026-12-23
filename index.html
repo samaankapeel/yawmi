@@ -1168,6 +1168,23 @@ function voiceErrorText(code){
   if(code==='network')return 'التعرف على الكلام مش متاح دلوقتي. جرّب تاني.';
   return 'حصلت مشكلة في الإملاء الصوتي. جرّب تاني.';
 }
+
+function cleanVoiceTranscript(text){
+  var clean=String(text||'').replace(/[.,،;؛:!?؟…"“”]/g,'').replace(/\s+/g,' ').trim();
+  var replacements=[
+    ['علامة\\s+استفهام','؟'],
+    ['زائد','+'],
+    ['ناقص','-'],
+    ['يساوي','='],
+    ['فاصلة','،'],
+    ['نقطة','.']
+  ];
+  replacements.forEach(function(item){
+    var pattern=new RegExp('(^|[^\\u0600-\\u06FF])'+item[0]+'(?=$|[^\\u0600-\\u06FF])','g');
+    clean=clean.replace(pattern,function(match,prefix){return prefix+item[1];});
+  });
+  return clean.replace(/\s+([،.؟])/g,'$1').replace(/\s+/g,' ').trim();
+}
 function startVoiceInput(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){voiceButtonState(false);voiceStatus('الإملاء الصوتي مش مدعوم في المتصفح ده.');return;}
@@ -1180,13 +1197,14 @@ function startVoiceInput(){
   recognition.onstart=function(){voiceStatus('بسمعك… دوس تاني عشان توقف.');};
   recognition.onspeechend=function(){if(voiceActive){voiceStopRequested=false;try{recognition.stop();}catch(err){}}};
   recognition.onresult=function(event){
-    var finalText='',interimText='';
+    var finalParts=[],interimParts=[];
     for(var i=0;i<event.results.length;i++){
       var result=event.results[i],text=(result&&result[0]&&result[0].transcript)||'';
-      if(result.isFinal)finalText+=text;else interimText+=text;
+      if(result.isFinal)finalParts.push(text);else interimParts.push(text);
     }
-    voiceFinalText=finalText;
-    var spoken=(finalText+interimText).trim();voiceHadResults=!!spoken;
+    voiceFinalText=finalParts.join(' ');
+    var spoken=cleanVoiceTranscript(finalParts.concat(interimParts).join(' '));
+    voiceHadResults=!!spoken;
     if(spoken){
       var base=voiceBaseText.trim();
       $('t-title').value=(base?(base+' '):'')+spoken;
