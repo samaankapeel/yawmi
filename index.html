@@ -179,6 +179,21 @@ input[type="time"]{direction:ltr;text-align:center;font-variant-numeric:tabular-
   color:var(--c);
 }
 .add-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.voice-input-row{display:flex;align-items:stretch;gap:8px}
+.voice-input-row input{flex:1;min-width:0}
+.voice-btn{
+  width:48px;min-width:48px;height:48px;padding:0;flex:none;
+  border-radius:var(--radius-sm);border:1px solid var(--line);
+  background:var(--card-2);color:var(--brand);display:grid;place-items:center;
+  transition:background .15s,border-color .15s,color .15s,transform .15s;
+}
+.voice-btn:hover{border-color:var(--brand);background:var(--brand-tint)}
+.voice-btn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-mark-ink);animation:voice-pulse 1.4s ease-in-out infinite}
+.voice-btn:disabled{opacity:.55;cursor:not-allowed}
+.voice-status{display:block;min-height:1.5em;margin-top:5px}
+@keyframes voice-pulse{50%{box-shadow:0 0 0 5px var(--brand-tint)}}
+@media (prefers-reduced-motion:reduce){.voice-btn[aria-pressed="true"]{animation:none}}
+
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   border-radius:var(--radius-sm);padding:12px 18px;font-weight:600;font-size:14.5px;
@@ -579,7 +594,13 @@ html[data-theme="light"]{
       <form class="card add-card" id="add-form" novalidate>
         <div class="field">
           <label for="t-title">المهمة</label>
-          <input id="t-title" type="text" maxlength="120" autocomplete="off" placeholder="مثال: مراجعة درس الإنجليزي">
+          <div class="voice-input-row">
+            <input id="t-title" type="text" maxlength="120" autocomplete="off" placeholder="مثال: مراجعة درس الإنجليزي">
+            <button class="voice-btn" id="voice-btn" type="button" aria-label="ابدأ الإملاء الصوتي" aria-pressed="false" title="إملاء صوتي">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+            </button>
+          </div>
+          <span class="hint voice-status" id="voice-status" aria-live="polite" aria-atomic="true"></span>
         </div>
         <div class="row2">
           <div class="field">
@@ -1129,6 +1150,73 @@ $('cats').addEventListener('click',function(e){
   var b=e.target.closest('.cat');if(b)setCat(b.getAttribute('data-cat'));
 });
 $('cancel-edit').addEventListener('click',function(){resetForm();});
+
+/* ---------- Egyptian Arabic speech input ---------- */
+var voiceRecognition=null,voiceActive=false,voiceStopRequested=false;
+var voiceErrorMessage='',voiceHadResults=false,voiceBaseText='',voiceFinalText='';
+function voiceStatus(message){var el=$('voice-status');if(el)el.textContent=message||'';}
+function voiceButtonState(listening){
+  var b=$('voice-btn');if(!b)return;
+  b.setAttribute('aria-pressed',listening?'true':'false');
+  b.setAttribute('aria-label',listening?'أوقف الإملاء الصوتي':'ابدأ الإملاء الصوتي');
+  b.title=listening?'أوقف الإملاء الصوتي':'إملاء صوتي';
+}
+function voiceErrorText(code){
+  if(code==='not-allowed'||code==='service-not-allowed')return 'اسمح للمتصفح باستخدام الميكروفون، وبعدين جرّب تاني.';
+  if(code==='no-speech')return 'ماسمعتش كلام واضح. جرّب تاني.';
+  if(code==='audio-capture')return 'الميكروفون مش متاح. اتأكد إنه متوصل ومسموح للمتصفح.';
+  if(code==='network')return 'التعرف على الكلام مش متاح دلوقتي. جرّب تاني.';
+  return 'حصلت مشكلة في الإملاء الصوتي. جرّب تاني.';
+}
+function startVoiceInput(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){voiceButtonState(false);voiceStatus('الإملاء الصوتي مش مدعوم في المتصفح ده.');return;}
+  var recognition;
+  try{recognition=new SR();}catch(err){voiceButtonState(false);voiceStatus('حصلت مشكلة في الإملاء الصوتي. جرّب تاني.');return;}
+  voiceRecognition=recognition;voiceActive=true;voiceStopRequested=false;
+  voiceErrorMessage='';voiceHadResults=false;voiceFinalText='';voiceBaseText=$('t-title').value||'';
+  recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;
+  voiceButtonState(true);voiceStatus('بسمعك… دوس تاني عشان توقف.');
+  recognition.onstart=function(){voiceStatus('بسمعك… دوس تاني عشان توقف.');};
+  recognition.onspeechend=function(){if(voiceActive){voiceStopRequested=false;try{recognition.stop();}catch(err){}}};
+  recognition.onresult=function(event){
+    var finalText='',interimText='';
+    for(var i=0;i<event.results.length;i++){
+      var result=event.results[i],text=(result&&result[0]&&result[0].transcript)||'';
+      if(result.isFinal)finalText+=text;else interimText+=text;
+    }
+    voiceFinalText=finalText;
+    var spoken=(finalText+interimText).trim();voiceHadResults=!!spoken;
+    if(spoken){
+      var base=voiceBaseText.trim();
+      $('t-title').value=(base?(base+' '):'')+spoken;
+      voiceStatus('بسمعك… الكلام بيتكتب في خانة المهمة.');
+    }
+  };
+  recognition.onerror=function(event){
+    voiceErrorMessage=voiceErrorText((event&&event.error)||'');
+    voiceActive=false;voiceButtonState(false);voiceStatus(voiceErrorMessage);
+  };
+  recognition.onend=function(){
+    voiceActive=false;voiceButtonState(false);
+    if(voiceErrorMessage){voiceStatus(voiceErrorMessage);}
+    else if(voiceHadResults){voiceStatus('اتكتب الكلام في خانة المهمة. راجعه قبل ما تضيفه.');}
+    else if(voiceStopRequested){voiceStatus('وقفت من غير ما يتسجل كلام. جرّب تاني.');}
+    else{voiceStatus('ماسمعتش كلام واضح. جرّب تاني.');}
+    voiceRecognition=null;
+  };
+  try{recognition.start();}
+  catch(err){voiceActive=false;voiceButtonState(false);voiceStatus('مش قادر أبدأ الإملاء الصوتي. اتأكد من إذن الميكروفون وجرب تاني.');voiceRecognition=null;}
+}
+$('voice-btn').addEventListener('click',function(){
+  if(voiceActive&&voiceRecognition){
+    voiceStopRequested=true;voiceStatus('بوقف التسجيل…');
+    try{voiceRecognition.stop();}catch(err){voiceRecognition.abort();}
+    return;
+  }
+  startVoiceInput();
+});
+
 $('add-form').addEventListener('submit',function(e){
   e.preventDefault();
   var title=$('t-title').value.trim().replace(/\s+/g,' ');
